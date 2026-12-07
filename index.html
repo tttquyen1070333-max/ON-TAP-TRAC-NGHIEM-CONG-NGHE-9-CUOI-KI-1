@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Công Nghệ 8 - Cuối Kì I</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tải FontAwesome cho các biểu tượng -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            min-height: 100vh;
+        }
+        /* Hiệu ứng chuyển động mượt mà */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+        }
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-40 border-b border-slate-200">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-gears text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl text-slate-900 leading-tight">CÔNG NGHỆ 8</h1>
+                    <p class="text-xs text-slate-500 font-medium">Ôn tập kiểm tra Cuối Kì I</p>
+                </div>
+            </div>
+
+            <!-- Thông tin học sinh & Điểm trực tiếp (Hiện khi đang làm bài) -->
+            <div id="live-header-stats" class="hidden flex items-center gap-3 sm:gap-5 bg-slate-100 px-3 sm:px-4 py-1.5 rounded-xl border border-slate-200">
+                <div class="text-xs sm:text-sm">
+                    <span class="text-slate-500">Học sinh:</span>
+                    <strong id="header-student-name" class="text-indigo-700 font-bold">---</strong>
+                    <span class="text-slate-400 mx-1">|</span>
+                    <span class="text-slate-500">Lớp:</span>
+                    <strong id="header-student-class" class="text-slate-800 font-bold">---</strong>
+                </div>
+                <div class="bg-indigo-600 text-white px-3 py-1 rounded-lg font-bold text-xs sm:text-sm shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-star text-amber-300"></i>
+                    <span>Điểm: <span id="header-live-score">0.00</span> / 10</span>
+                </div>
+            </div>
+
+            <!-- Nút xem bảng điểm nhanh -->
+            <button onclick="showLeaderboardModal()" class="text-xs sm:text-sm font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-xl transition flex items-center gap-2 border border-indigo-200">
+                <i class="fa-solid fa-trophy text-amber-500"></i>
+                <span>Bảng Xếp Hạng (<span id="leaderboard-count">0</span>)</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hộp thông báo tùy chỉnh (Thay thế alert/confirm) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- MÀN HÌNH 1: ĐĂNG NHẬP THÔNG TIN HỌC SINH -->
+    <main class="max-w-5xl mx-auto px-4 py-6 sm:py-10">
+        <section id="welcome-screen" class="max-w-xl mx-auto bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden fade-in">
+            <div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 p-6 sm:p-8 text-white text-center relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 opacity-10 text-8xl">
+                    <i class="fa-solid fa-compass-drafting"></i>
+                </div>
+                <span class="inline-block bg-white/20 backdrop-blur-sm text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
+                    Thử thách kiến thức
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">ÔN TẬP CÔNG NGHỆ 8</h2>
+                <p class="text-blue-100 text-sm">Hệ thống câu hỏi trắc nghiệm nhiều lựa chọn & trắc nghiệm Đúng/Sai chuẩn đề cương Cuối Kì I.</p>
+            </div>
+
+            <form id="start-form" class="p-6 sm:p-8 space-y-5">
+                <div>
+                    <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">
+                        <i class="fa-solid fa-user-graduate text-indigo-600 mr-1.5"></i>Họ và tên học sinh <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="student-name" required placeholder="Ví dụ: Nguyễn Văn An"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none transition font-medium text-slate-800">
+                </div>
+
+                <div>
+                    <label for="student-class" class="block text-sm font-bold text-slate-700 mb-1.5">
+                        <i class="fa-solid fa-chalkboard-user text-indigo-600 mr-1.5"></i>Lớp <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="student-class" required placeholder="Ví dụ: 8A1"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none transition font-medium text-slate-800 uppercase">
+                </div>
+
+                <!-- Thông tin cấu trúc đề -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2 text-xs sm:text-sm text-slate-600">
+                    <div class="font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-blue-600"></i>
+                        <span>Cấu trúc bài ôn tập (Thang điểm 10):</span>
+                    </div>
+                    <ul class="space-y-1.5 pl-5 list-disc">
+                        <li><strong>Phần I (36 câu):</strong> Trắc nghiệm nhiều lựa chọn (4,0 điểm).</li>
+                        <li><strong>Phần II (12 câu):</strong> Trắc nghiệm Đúng / Sai mỗi ý a, b, c, d (6,0 điểm).</li>
+                        <li><strong>Tự động đảo câu hỏi:</strong> Thứ tự câu hỏi được xáo trộn ngẫu nhiên cho mỗi học sinh.</li>
+                        <li><strong>Phản hồi tức thì:</strong> Chọn đáp án xong sẽ hiện ngay kết quả đúng.</li>
+                    </ul>
+                </div>
+
+                <button type="submit" class="w-full btn-3d bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-6 rounded-2xl text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer">
+                    <span>BẮT ĐẦU LÀM BÀI</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- MÀN HÌNH 2: KHU VỰC LÀM BÀI THI -->
+        <section id="quiz-screen" class="hidden space-y-6 fade-in">
+            <!-- Thanh tiến độ & Chuyển phần -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <button id="tab-part1" onclick="switchPart(1)" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition bg-indigo-600 text-white shadow-sm">
+                        Phần I: Nhiều lựa chọn (<span id="p1-progress">0</span>/36)
+                    </button>
+                    <button id="tab-part2" onclick="switchPart(2)" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+                        Phần II: Đúng / Sai (<span id="p2-progress">0</span>/12)
+                    </button>
+                </div>
+
+                <div class="w-full sm:w-64">
+                    <div class="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                        <span>Tiến độ hoàn thành</span>
+                        <span id="total-percent">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                        <div id="progress-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danh sách câu hỏi Phần I -->
+            <div id="part1-container" class="space-y-5">
+                <div class="bg-indigo-50 border-l-4 border-indigo-600 p-4 rounded-r-2xl">
+                    <h3 class="font-extrabold text-indigo-900 text-base sm:text-lg">I. TRẮC NGHIỆM NHIỀU LỰA CHỌN (36 CÂU)</h3>
+                    <p class="text-xs sm:text-sm text-indigo-700 mt-0.5">Chọn một phương án đúng nhất cho mỗi câu hỏi. Đáp án đúng sẽ hiển thị ngay sau khi bạn chọn.</p>
+                </div>
+                <div id="part1-questions" class="space-y-4"></div>
+                <div class="flex justify-end pt-2">
+                    <button onclick="switchPart(2); window.scrollTo({top: 0, behavior: 'smooth'});" class="btn-3d bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl flex items-center gap-2">
+                        <span>Chuyển sang Phần II: Trắc nghiệm Đúng/Sai</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Danh sách câu hỏi Phần II -->
+            <div id="part2-container" class="hidden space-y-5">
+                <div class="bg-cyan-50 border-l-4 border-cyan-600 p-4 rounded-r-2xl">
+                    <h3 class="font-extrabold text-cyan-900 text-base sm:text-lg">II. TRẮC NGHIỆM ĐÚNG SAI (12 CÂU)</h3>
+                    <p class="text-xs sm:text-sm text-cyan-800 mt-0.5">Trong mỗi ý a), b), c), d) ở mỗi câu, hãy bấm chọn nút <strong>Đúng</strong> hoặc <strong>Sai</strong>.</p>
+                </div>
+                <div id="part2-questions" class="space-y-5"></div>
+            </div>
+
+            <!-- Nút Nộp bài & Thống kê điểm -->
+            <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-center sm:text-left">
+                    <p class="font-bold text-slate-800">Đã hoàn thành lượt ôn tập?</p>
+                    <p class="text-xs text-slate-500">Bấm nộp bài để lưu kết quả vào bảng thống kê điểm số của lớp.</p>
+                </div>
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <button onclick="confirmSubmitQuiz()" class="w-full sm:w-auto btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-8 rounded-2xl text-base flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>NỘP BÀI & LƯU ĐIỂM</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 3: KẾT QUẢ CHI TIẾT & BẢNG ĐIỂM TỔNG HỢP -->
+        <section id="result-screen" class="hidden space-y-6 fade-in">
+            <!-- Thẻ tổng kết điểm của học sinh vừa làm -->
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-6 sm:p-8 text-white text-center">
+                    <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-3 text-3xl shadow-inner">
+                        <i class="fa-solid fa-award text-amber-300"></i>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">CHÚC MỪNG HOÀN THÀNH BÀI ÔN TẬP!</h2>
+                    <p class="text-emerald-100 text-sm mt-1">Kết quả của bạn đã được ghi nhận vào bảng thống kê lớp.</p>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center">
+                            <span class="text-xs font-bold uppercase text-slate-400">Học sinh & Lớp</span>
+                            <p id="res-student-info" class="text-lg font-extrabold text-slate-800 mt-1">---</p>
+                        </div>
+                        <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-200 text-center">
+                            <span class="text-xs font-bold uppercase text-indigo-500">Tổng Điểm Đạt Được</span>
+                            <p class="text-3xl font-black text-indigo-700 mt-0.5"><span id="res-total-score">0.00</span> <span class="text-base font-bold text-indigo-400">/ 10</span></p>
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 text-center">
+                            <span class="text-xs font-bold uppercase text-emerald-600">Chi tiết đúng</span>
+                            <p class="text-sm font-bold text-slate-700 mt-1.5">
+                                Phần I: <span id="res-p1-correct" class="text-emerald-700 font-extrabold">0</span>/36 câu<br>
+                                Phần II: <span id="res-p2-correct" class="text-emerald-700 font-extrabold">0</span>/48 ý
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="reviewQuizAnswers()" class="btn-3d bg-slate-700 hover:bg-slate-800 text-white font-bold py-3 px-6 rounded-xl text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>Xem lại bài làm</span>
+                        </button>
+                        <button onclick="resetForNewStudent()" class="btn-3d bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>Lượt học sinh tiếp theo (Đảo câu hỏi)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bảng thống kê điểm số tất cả học sinh -->
+            <div class="bg-white rounded-3xl shadow-lg border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-ranking-star text-amber-500"></i>
+                            <span>BẢNG THỐNG KÊ ĐIỂM SỐ HỌC SINH THAM GIA</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Danh sách được sắp xếp theo điểm số từ cao xuống thấp.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="exportResultsCSV()" class="text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span>Xuất file Excel (CSV)</span>
+                        </button>
+                        <button onclick="requestClearLeaderboard()" class="text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Xóa bảng điểm</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-xs uppercase font-bold border-b border-slate-200">
+                                <th class="py-3.5 px-4 text-center w-16">Hạng</th>
+                                <th class="py-3.5 px-4">Họ và tên học sinh</th>
+                                <th class="py-3.5 px-4 text-center">Lớp</th>
+                                <th class="py-3.5 px-4 text-center">Phần I (36 câu)</th>
+                                <th class="py-3.5 px-4 text-center">Phần II (48 ý)</th>
+                                <th class="py-3.5 px-4 text-center">Tổng Điểm</th>
+                                <th class="py-3.5 px-4 text-right">Thời gian nộp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="main-leaderboard-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Dữ liệu render bằng JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL XEM BẢNG XẾP HẠNG NHANH -->
+    <div id="leaderboard-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+            <div class="p-5 sm:p-6 bg-slate-800 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-trophy text-amber-400 text-xl"></i>
+                    <h3 class="font-extrabold text-lg">BẢNG THỐNG KÊ ĐIỂM SỐ</h3>
+                </div>
+                <button onclick="closeLeaderboardModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto flex-1">
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-xs uppercase font-bold border-b border-slate-200">
+                                <th class="py-3 px-3 text-center w-14">Hạng</th>
+                                <th class="py-3 px-3">Họ và tên</th>
+                                <th class="py-3 px-3 text-center">Lớp</th>
+                                <th class="py-3 px-3 text-center">Phần I</th>
+                                <th class="py-3 px-3 text-center">Phần II</th>
+                                <th class="py-3 px-3 text-center">Điểm số</th>
+                                <th class="py-3 px-3 text-right">Thời gian</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modal-leaderboard-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
+                <button onclick="exportResultsCSV()" class="text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 px-4 py-2 rounded-xl transition">
+                    <i class="fa-solid fa-download mr-1"></i> Tải danh sách điểm (.CSV)
+                </button>
+                <button onclick="closeLeaderboardModal()" class="text-xs font-bold bg-slate-200 text-slate-700 hover:bg-slate-300 px-4 py-2 rounded-xl transition">
+                    Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XÁC NHẬN TÙY CHỈNH -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in text-center">
+            <div id="confirm-icon" class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-circle-question"></i>
+            </div>
+            <h3 id="confirm-title" class="text-lg font-extrabold text-slate-800 mb-2">Xác nhận</h3>
+            <p id="confirm-message" class="text-sm text-slate-600 mb-6">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 px-4 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    Hủy bỏ
+                </button>
+                <button id="confirm-ok-btn" class="flex-1 py-2.5 px-4 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white transition">
+                    Đồng ý
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // 1. CƠ SỞ DỮ LIỆU CÂU HỎI CHÍNH XÁC TỪ TỆP ĐÍNH KÈM
+        // ============================================================================
+
+        // PHẦN I: 36 CÂU TRẮC NGHIỆM NHIỀU LỰA CHỌN
+        const PART1_RAW = [
+            {
+                id: 1,
+                question: "Khi ghi kích thước đường kính của một lỗ tròn có giá trị 24 mm trên bản vẽ kĩ thuật, kí hiệu nào phải được ghi ngay trước con số kích thước?",
+                options: ["A. Kí hiệu Ø.", "B. Kí hiệu R.", "C. Chữ D.", "D. Chữ mm."],
+                correct: 0
+            },
+            {
+                id: 2,
+                question: "Một khối lăng trụ đều đáy tam giác cân đặt nằm ngang, trục song song với mặt phẳng hình chiếu cạnh. Hình chiếu cạnh của khối lăng trụ đó có hình dạng là:",
+                options: ["A. Hình chữ nhật.", "B. Hình tam giác cân.", "C. Hình vuông.", "D. Hình tròn."],
+                correct: 1
+            },
+            {
+                id: 3,
+                question: "Một hình chóp tam giác đều đặt đáy nằm ngang trên mặt phẳng hình chiếu bằng. Trên hình chiếu đứng, đường cao của hình chóp được thể hiện bằng:",
+                options: [
+                    "A. Một nét đứt mảnh nằm ngang",
+                    "B. Cạnh đáy của hình tam giác trên hình chiếu đứng.",
+                    "C. Chiều cao của hình tam giác trên hình chiếu đứng",
+                    "D. Một đường tròn tâm tại đỉnh chóp."
+                ],
+                correct: 2
+            },
+            {
+                id: 4,
+                question: "Một quả cầu bằng thép có đường kính d = 40 mm. Ba hình chiếu vuông góc (đứng, bằng, cạnh) của quả cầu này là:",
+                options: [
+                    "A. Ba hình elip bằng nhau.",
+                    "B. Ba hình vuông có cạnh 40 mm.",
+                    "C. Hai hình tròn và một hình chữ nhật.",
+                    "D. Ba hình tròn bằng nhau có đường kính 40 mm."
+                ],
+                correct: 3
+            },
+            {
+                id: 5,
+                question: "Khi đọc bản vẽ chi tiết “Đai ốc”, phần “Yêu cầu kĩ thuật” cho người đọc biết nội dung nào sau đây?",
+                options: [
+                    "A. Gia công, xử lí bề mặt.",
+                    "B. Kích thước chiều dài, chiều rộng của đai ốc.",
+                    "C. Số lượng đai ốc cần dùng trong sản phẩm.",
+                    "D. Tên cơ quan thiết kế ra bản vẽ."
+                ],
+                correct: 0
+            },
+            {
+                id: 6,
+                question: "Trong bản vẽ lắp “Bộ giá đỡ”, kích thước khoảng cách giữa hai tâm lỗ lắp bu lông để cố định giá đỡ vào nền thuộc nhóm kích thước nào?",
+                options: [
+                    "A. Kích thước lắp đặt.",
+                    "B. Kích thước chung.",
+                    "C. Kích thước gia công lỗ.",
+                    "D. Kích thước chi tiết."
+                ],
+                correct: 0
+            },
+            {
+                id: 7,
+                question: "Khi đọc bản vẽ nhà, bước đầu tiên cần thực hiện theo đúng trình tự là:",
+                options: ["A. Đọc mặt bằng.", "B. Đọc khung tên.", "C. Đọc mặt đứng.", "D. Đọc mặt cắt."],
+                correct: 1
+            },
+            {
+                id: 8,
+                question: "Trên mặt bằng của một ngôi nhà, các bộ phận như giường, bàn ghế, bồn rửa thường được thể hiện bằng:",
+                options: [
+                    "A. Hình chiếu phối cảnh 3 chiều chi tiết.",
+                    "B. Các kí hiệu quy ước đơn giản theo tỉ lệ.",
+                    "C. Nét liền đậm giống như tường chịu lực.",
+                    "D. Chữ viết mô tả mà không cần vẽ hình."
+                ],
+                correct: 1
+            },
+            {
+                id: 9,
+                question: "Thành phần chủ yếu của kim loại đen là nguyên tố nào?",
+                options: [
+                    "A. Sắt (Fe) và thiếc (Sn).",
+                    "B. Đồng (Cu) và kẽm (Zn).",
+                    "C. Nhôm (Al) và magie (Mg).",
+                    "D. Sắt (Fe) và cacbon (C)."
+                ],
+                correct: 3
+            },
+            {
+                id: 10,
+                question: "Nhóm vật liệu nào sau đây đều là kim loại màu?",
+                options: [
+                    "A. Gang, thép, đồng, nhôm.",
+                    "B. Nhôm, chì, gang xám, đồng.",
+                    "C. Đồng, nhôm, kẽm, thiếc.",
+                    "D. Thép không gỉ, đồng, bạc, vàng."
+                ],
+                correct: 2
+            },
+            {
+                id: 11,
+                question: "Loại nhựa nào sau đây khi bị nung nóng sẽ hóa rắn và không thể nóng chảy hay tái chế lại được nữa?",
+                options: [
+                    "A. Cao su tự nhiên",
+                    "B. Nhựa nhiệt rắn.",
+                    "C. Nhựa nhiệt dẻo.",
+                    "D. Cao su nhân tạo."
+                ],
+                correct: 1
+            },
+            {
+                id: 12,
+                question: "Đặc điểm nổi bật giúp phân biệt kim loại đen với kim loại màu là kim loại đen có chứa:",
+                options: ["A. Sắt (Fe).", "B. Nhôm (Al).", "C. Đồng (Cu).", "D. Kẽm (Zn)"],
+                correct: 0
+            },
+            {
+                id: 13,
+                question: "Một bậc thang có 2 bậc đặt trên mặt phẳng hình chiếu bằng, hướng chiếu từ trên xuống dưới (vuông góc với mặt phẳng hình chiếu bằng). Hình chiếu bằng của bậc thang gồm:",
+                options: [
+                    "A. hai hình chữ nhật liền kề nhau.",
+                    "B. một hình chữ nhật duy nhất.",
+                    "C. một hình chữ L.",
+                    "D. hai hình tam giác liền kề nhau."
+                ],
+                correct: 0
+            },
+            {
+                id: 14,
+                question: "Khi đặt một khối hình hộp chữ nhật có mặt đáy song song với mặt phẳng hình chiếu bằng và các mặt bên song song với các mặt phẳng hình chiếu đứng, hình chiếu cạnh. Cả ba hình chiếu vuông góc của khối này đều có dạng là:",
+                options: ["A. hình vuông.", "B. hình tam giác.", "C. hình chữ nhật.", "D. hình bình hành."],
+                correct: 2
+            },
+            {
+                id: 15,
+                question: "Một hình chóp đều có đáy là hình vuông đặt nằm ngang trên mặt phẳng hình chiếu bằng. Khi chiếu từ trên xuống, hình chiếu bằng của hình chóp đều này có dạng là:",
+                options: [
+                    "A. hình tam giác cân.",
+                    "B. hình vuông có hai đường chéo.",
+                    "C. hình chữ nhật.",
+                    "D. hình tròn nội tiếp hình vuông."
+                ],
+                correct: 1
+            },
+            {
+                id: 16,
+                question: "Đặt một khối hình nón tròn xoay có mặt đáy nằm trên mặt phẳng hình chiếu bằng. Hình chiếu đứng và hình chiếu bằng của hình nón lần lượt có dạng là:",
+                options: [
+                    "A. hình chữ nhật và hình tròn.",
+                    "B. hình tròn và hình tam giác cân.",
+                    "C. hình tam giác cân và hình tròn.",
+                    "D. hình tam giác đều và hình vuông."
+                ],
+                correct: 2
+            },
+            {
+                id: 17,
+                question: "Nội dung nào sau đây KHÔNG có trong một bản vẽ chi tiết hoàn chỉnh?",
+                options: [
+                    "A. Các hình biểu diễn.",
+                    "B. Kích thước chi tiết.",
+                    "C. Bảng kê các chi tiết.",
+                    "D. Yêu cầu kĩ thuật."
+                ],
+                correct: 2
+            },
+            {
+                id: 18,
+                question: "Công dụng chủ yếu của bản vẽ lắp là dùng để làm tài liệu kĩ thuật trong khâu nào của quá trình sản xuất?",
+                options: [
+                    "A. Đúc phôi chi tiết.",
+                    "B. Gia công cắt gọt từng chi tiết.",
+                    "C. Lắp ráp, kiểm tra và sử dụng sản phẩm.",
+                    "D. Tính toán giá thành vật liệu."
+                ],
+                correct: 2
+            },
+            {
+                id: 19,
+                question: "Quan sát mặt bằng của một bản vẽ nhà ở một tầng, kí hiệu hình cung tròn nối với đoạn thẳng tại vị trí tường bao biểu thị bộ phận nào?",
+                options: [
+                    "A. Cửa đi một cánh.",
+                    "B. Cửa sổ hai cánh.",
+                    "C. Cầu thang lên tầng.",
+                    "D. Vách ngăn phòng."
+                ],
+                correct: 0
+            },
+            {
+                id: 20,
+                question: "Trên bản vẽ nhà, muốn biết chiều cao các tầng, chiều cao cửa đi và chiều cao của toàn bộ ngôi nhà, ta cần đọc hình biểu diễn nào?",
+                options: [
+                    "A. Mặt cắt (hoặc mặt đứng).",
+                    "B. Mặt bằng tổng thể.",
+                    "C. Bảng kê vật liệu xây dựng.",
+                    "D. Khung tên bản vẽ."
+                ],
+                correct: 0
+            },
+            {
+                id: 21,
+                question: "Vật liệu nào sau đây thuộc nhóm kim loại đen?",
+                options: [
+                    "A. Gang và thép.",
+                    "B. Đồng và nhôm.",
+                    "C. Nhựa nhiệt dẻo và cao su.",
+                    "D. Hợp kim đồng và hợp kim nhôm."
+                ],
+                correct: 0
+            },
+            {
+                id: 22,
+                question: "Vật liệu nào dưới đây thuộc nhóm kim loại màu?",
+                options: ["A. Gang xám.", "B. Nhôm.", "C. Thép cacbon.", "D. Thép hợp kim."],
+                correct: 1
+            },
+            {
+                id: 23,
+                question: "Loại vật liệu phi kim loại nào có tính đàn hồi cao, cách điện tốt và thường dùng làm lốp xe, gioăng đệm?",
+                options: ["A. Cao su.", "B. Nhựa nhiệt rắn.", "C. Gang trắng.", "D. Đồng thau."],
+                correct: 0
+            },
+            {
+                id: 24,
+                question: "Vật liệu cơ khí được chia thành hai nhóm chính là:",
+                options: [
+                    "A. Gang và thép",
+                    "B. Kim loại đen và kim loại màu.",
+                    "C. Nhựa nhiệt dẻo và nhựa nhiệt rắn.",
+                    "D. Vật liệu kim loại và vật liệu phi kim loại."
+                ],
+                correct: 3
+            },
+            {
+                id: 25,
+                question: "Trên bản vẽ kĩ thuật, đơn vị đo kích thước dài (nếu không ghi đơn vị kèm theo con số) được quy ước thống nhất là:",
+                options: ["A. Milimét (mm).", "B. Centimét (cm).", "C. Đềximét (dm).", "D. Mét (m)."],
+                correct: 0
+            },
+            {
+                id: 26,
+                question: "Một khối hình lập phương có cạnh a = 35 mm đặt một mặt nằm ngang. Ba hình chiếu đứng, bằng, cạnh của khối lập phương này đều là:",
+                options: [
+                    "A. Hình chữ nhật có kích thước 35 mm × 70 mm.",
+                    "B. Hình vuông có cạnh 35 mm.",
+                    "C. Hình tam giác vuông cân cạnh 35 mm.",
+                    "D. Hình thoi có cạnh 35 mm."
+                ],
+                correct: 1
+            },
+            {
+                id: 27,
+                question: "Khi chiếu vuông góc một khối lăng trụ đều đáy lục giác (6 cạnh) đặt thẳng đứng lên mặt phẳng hình chiếu bằng, hình chiếu bằng thu được có dạng là:",
+                options: [
+                    "A. Hình chữ nhật",
+                    "B. Hình tam giác đều.",
+                    "C. Hình tròn.",
+                    "D. Hình lục giác đều."
+                ],
+                correct: 3
+            },
+            {
+                id: 28,
+                question: "Một hình nón có bán kính đáy R = 20 mm và chiều cao h = 45 mm đặt đáy nằm trên mặt phẳng hình chiếu bằng. Kích thước đáy của hình tam giác cân trên hình chiếu đứng bằng:",
+                options: ["A. 20 mm.", "B. 40 mm", "C. 45 mm.", "D. 65 mm."],
+                correct: 1
+            },
+            {
+                id: 29,
+                question: "Trình tự đọc bản vẽ chi tiết đúng quy định gồm 4 bước theo thứ tự nào sau đây?",
+                options: [
+                    "A. Khung tên → Hình biểu diễn → Kích thước → Yêu cầu kĩ thuật.",
+                    "B. Khung tên → Kích thước → Hình biểu diễn → Yêu cầu kĩ thuật.",
+                    "C. Hình biểu diễn → Khung tên → Yêu cầu kĩ thuật → Kích thước.",
+                    "D. Bảng kê → Khung tên → Hình biểu diễn → Kích thước."
+                ],
+                correct: 0
+            },
+            {
+                id: 30,
+                question: "Điểm khác biệt lớn nhất giữa bản vẽ lắp và bản vẽ chi tiết về mặt nội dung là bản vẽ lắp có thêm phần nào?",
+                options: ["A. Khung tên.", "B. Bảng kê.", "C. Hình cắt.", "D. Đường kích thước."],
+                correct: 1
+            },
+            {
+                id: 31,
+                question: "Trong bản vẽ nhà, hình biểu diễn nào được tạo thành bởi mặt phẳng cắt thẳng đứng song song với một mặt tường của ngôi nhà?",
+                options: ["A. Mặt bằng.", "B. Mặt đứng.", "C. Mặt bằng mái.", "D. Mặt cắt."],
+                correct: 3
+            },
+            {
+                id: 32,
+                question: "Khi nhìn vào bản vẽ mặt bằng của một ngôi nhà, muốn biết ngôi nhà có bao nhiêu phòng ngủ, phòng khách và khu vệ sinh bố trí ở đâu, ta dựa vào:",
+                options: [
+                    "A. Các vách ngăn, kí hiệu đồ đạc và tên phòng ghi trên mặt bằng.",
+                    "B. Chiều cao từ nền nhà lên tới trần nhà.",
+                    "C. Hình dáng mái ngói trên mặt đứng.",
+                    "D. Tỉ lệ bản vẽ ghi trong khung tên."
+                ],
+                correct: 0
+            },
+            {
+                id: 33,
+                question: "Vật liệu nào sau đây có tỉ lệ cacbon càng cao thì càng cứng và giòn?",
+                options: [
+                    "A. Kim loại đen (gang, thép).",
+                    "B. Nhôm nguyên chất.",
+                    "C. Đồng đỏ.",
+                    "D. Cao su tổng hợp."
+                ],
+                correct: 0
+            },
+            {
+                id: 34,
+                question: "Lõi dây dẫn điện dân dụng thường được làm bằng đồng hoặc nhôm vì hai kim loại này có tính chất nào nổi bật?",
+                options: [
+                    "A. Rất cứng, giòn và chịu mài mòn cao.",
+                    "B. Có từ tính mạnh như sắt",
+                    "C. Không dẫn nhiệt và rất nặng.",
+                    "D. Dẫn điện tốt, dẻo, dễ kéo sợi."
+                ],
+                correct: 3
+            },
+            {
+                id: 35,
+                question: "Vật liệu nào dưới đây không thuộc nhóm vật liệu phi kim loại?",
+                options: ["A. Gang xám.", "B. Nhựa PVC.", "C. Cao su tự nhiên.", "D. Nhựa PE."],
+                correct: 0
+            },
+            {
+                id: 36,
+                question: "Vật liệu cơ khí được sử dụng phổ biến nhất trong ngành chế tạo máy và kết cấu xây dựng hiện nay là:",
+                options: ["A. Cao su.", "B. Thép.", "C. Thiếc.", "D. Chì."],
+                correct: 1
+            }
+        ];
+
+        // PHẦN II: 12 CÂU TRẮC NGHIỆM ĐÚNG SAI
+        const PART2_RAW = [
+            {
+                id: 1,
+                stem: "Cho một khối hình nón đặt thẳng đứng (đáy hình tròn nằm trên mặt phẳng nằm ngang, đỉnh hướng lên trên). Khi chiếu khối nón theo phương pháp chiếu góc thứ nhất:",
+                items: [
+                    { label: "a)", text: "Hình chiếu đứng có dạng là một hình tam giác cân.", answer: true },
+                    { label: "b)", text: "Hình chiếu bằng có dạng là một hình tròn có tâm là hình chiếu của đỉnh nón.", answer: true },
+                    { label: "c)", text: "Hình chiếu cạnh có dạng là một hình chữ nhật.", answer: false },
+                    { label: "d)", text: "Nếu đường kính đáy là 40 mm và chiều cao là 60 mm thì hình chiếu bằng là hình tròn có bán kính 40 mm.", answer: false }
+                ]
+            },
+            {
+                id: 2,
+                stem: "Khi đọc một bản vẽ lắp đơn giản của một sản phẩm cơ khí:",
+                items: [
+                    { label: "a)", text: "Bản vẽ lắp diễn tả hình dạng, kết cấu của sản phẩm và vị trí tương quan giữa các chi tiết.", answer: true },
+                    { label: "b)", text: "Trình tự đọc bản vẽ lắp gồm 5 bước: Khung tên → Bảng kê → Hình biểu diễn → Kích thước → Phân tích chi tiết và tổng hợp.", answer: true },
+                    { label: "c)", text: "Bản vẽ lắp có đầy đủ kích thước gia công của từng chi tiết nhỏ bên trong.", answer: false },
+                    { label: "d)", text: "Nhờ bản vẽ lắp, người thợ có thể biết được trình tự tháo và lắp các chi tiết của sản phẩm.", answer: true }
+                ]
+            },
+            {
+                id: 3,
+                stem: "Khi tìm hiểu bản vẽ nhà ở gia đình:",
+                items: [
+                    { label: "a)", text: "Mặt cắt là hình cắt có mặt phảng cắt song song với mặt phẳng chiếu bằng.", answer: false },
+                    { label: "b)", text: "Mặt bằng là hình biểu diễn quan trọng nhất, cho biết vị trí, kích thước các phòng, tường, vách, cửa đi, cửa sổ.", answer: true },
+                    { label: "c)", text: "Mặt đứng biểu diễn hình dáng bên ngoài của ngôi nhà (thường là mặt chính).", answer: true },
+                    { label: "d)", text: "Trên bản vẽ nhà, kích thước các bộ phận thường được ghi theo đơn vị mét (m).", answer: false }
+                ]
+            },
+            {
+                id: 4,
+                stem: "Nhận định về tính chất và ứng dụng của vật liệu cơ khí thông dụng:",
+                items: [
+                    { label: "a)", text: "Gang cứng, giòn, dễ đúc nên thường dùng chế tạo vỏ máy, bệ máy.", answer: true },
+                    { label: "b)", text: "Thép có tính dẻo, bền, chịu lực tốt hơn gang nên được dùng rộng rãi trong xây dựng và chế tạo chi tiết máy.", answer: true },
+                    { label: "c)", text: "Nhựa nhiệt dẻo có thể tái chế nhiều lần khi nung nóng.", answer: true },
+                    { label: "d)", text: "Đồng và hợp kim của đồng dẫn điện kém nên không dùng làm lõi dây dẫn điện.", answer: false }
+                ]
+            },
+            {
+                id: 5,
+                stem: "Cho một khối hình trụ đặt nằm ngang sao cho trục của hình trụ vuông góc với mặt phẳng hình chiếu đứng (song song với mặt phẳng hình chiếu bằng và hình chiếu cạnh):",
+                items: [
+                    { label: "a)", text: "Hình chiếu đứng của khối trụ là một hình tròn.", answer: true },
+                    { label: "b)", text: "Hình chiếu bằng và hình chiếu cạnh đều là các hình chữ nhật bằng nhau.", answer: true },
+                    { label: "c)", text: "Nếu khối trụ có chiều dài 70 mm và đường kính đáy 35 mm thì hình chiếu đứng là hình tròn có bán kính 35 mm.", answer: false },
+                    { label: "d)", text: "Trên hình chiếu bằng, chiều rộng của hình chữ nhật bằng 70 mm.", answer: false }
+                ]
+            },
+            {
+                id: 6,
+                stem: "Tìm hiểu về công dụng và cấu tạo của bản vẽ lắp:",
+                items: [
+                    { label: "a)", text: "Bản vẽ lắp là tài liệu kĩ thuật chủ yếu dùng trong việc lắp ráp, kiểm tra và sử dụng sản phẩm.", answer: true },
+                    { label: "b)", text: "Bảng kê trên bản vẽ lắp thường được đặt ngay phía trên khung tên.", answer: true },
+                    { label: "c)", text: "Trên bản vẽ lắp, các chi tiết giống nhau được đánh số thứ tự khác nhau.", answer: false },
+                    { label: "d)", text: "Kích thước chung trên bản vẽ lắp cho biết chiều dài, chiều rộng, chiều cao lớn nhất của toàn bộ sản phẩm.", answer: true }
+                ]
+            },
+            {
+                id: 7,
+                stem: "Khi đọc mặt bằng và mặt đứng của bản vẽ nhà:",
+                items: [
+                    { label: "a)", text: "Mặt đứng cho biết số tầng, hình dáng mái nhà, vị trí các cửa sổ và ban công nhìn từ bên ngoài.", answer: true },
+                    { label: "b)", text: "Mặt bằng cho biết diện tích và cách bố trí các phòng chức năng trong nhà.", answer: true },
+                    { label: "c)", text: "Trên mặt bằng, nét gạch chéo trong phạm vi tường thể hiện phần tường bị mặt phẳng cắt đi qua.", answer: true },
+                    { label: "d)", text: "Mặt cắt của ngôi nhà được tạo thành khi cắt ngôi nhà theo phương nằm ngang.", answer: false }
+                ]
+            },
+            {
+                id: 8,
+                stem: "Nhận định về vật liệu cơ khí trong đời sống và sản xuất:",
+                items: [
+                    { label: "a)", text: "Nhôm có khối lượng riêng nhỏ, dẫn điện, dẫn nhiệt tốt và chống ăn mòn khá tốt.", answer: true },
+                    { label: "b)", text: "Đồng thau và đồng thanh là các hợp kim của nhôm.", answer: false },
+                    { label: "c)", text: "Gang có tỉ lệ cacbon lớn hơn 2,14%, còn thép có tỉ lệ cacbon nhỏ hơn hoặc bằng 2,14%.", answer: true },
+                    { label: "d)", text: "Vỏ ổ cắm điện, tay cầm xoong nồi thường làm bằng nhựa nhiệt rắn để chịu nhiệt và cách điện.", answer: true }
+                ]
+            },
+            {
+                id: 9,
+                stem: "Cho một khối hình cầu có bán kính R = 25 mm đặt trong không gian chiếu góc thứ nhất:",
+                items: [
+                    { label: "a)", text: "Hình chiếu đứng của khối cầu là một hình tròn có đường kính 50 mm.", answer: true },
+                    { label: "b)", text: "Hình chiếu bằng và hình chiếu cạnh của khối cầu có hình dạng khác với hình chiếu đứng.", answer: false },
+                    { label: "c)", text: "Khi ghi kích thước đường kính khối cầu trên bản vẽ, ta ghi là Ø50.", answer: false },
+                    { label: "d)", text: "Khối cầu được tạo thành khi quay nửa hình tròn một vòng quanh đường kính cố định.", answer: true }
+                ]
+            },
+            {
+                id: 10,
+                stem: "Khi phân tích một bản vẽ lắp hoàn chỉnh:",
+                items: [
+                    { label: "a)", text: "Kích thước chung cho biết độ lớn tổng thể của sản phẩm để phục vụ việc đóng gói, vận chuyển.", answer: true },
+                    { label: "b)", text: "Kích thước lắp ráp thể hiện mối quan hệ lắp ghép giữa các chi tiết với nhau.", answer: true },
+                    { label: "c)", text: "Bản vẽ lắp chỉ cần vẽ một hình chiếu duy nhất là đủ lắp ráp mọi sản phẩm.", answer: false },
+                    { label: "d)", text: "Khi đọc bước “Phân tích chi tiết”, ta cần xác định vị trí và hình dạng của từng chi tiết dựa vào số thứ tự trên bảng kê.", answer: true }
+                ]
+            },
+            {
+                id: 11,
+                stem: "Tìm hiểu các hình biểu diễn chính của bản vẽ nhà:",
+                items: [
+                    { label: "a)", text: "Bản vẽ nhà gồm các hình biểu diễn chính là mặt bằng, mặt đứng và mặt cắt.", answer: true },
+                    { label: "b)", text: "Mặt đứng thường không ghi kích thước chi tiết bên trong các phòng.", answer: true },
+                    { label: "c)", text: "Mặt cắt giúp người đọc hình dung cấu tạo bên trong ngôi nhà theo phương thẳng đứng (chiều cao tầng, cầu thang, mái).", answer: true },
+                    { label: "d)", text: "Kí hiệu cửa sổ trên mặt bằng có hình cung tròn thể hiện hướng mở cánh cửa.", answer: false }
+                ]
+            },
+            {
+                id: 12,
+                stem: "Nhận định về đặc điểm của vật liệu phi kim loại trong cơ khí:",
+                items: [
+                    { label: "a)", text: "Chất dẻo và cao su là hai loại vật liệu phi kim loại phổ biến trong cơ khí.", answer: true },
+                    { label: "b)", text: "Nhựa nhiệt dẻo (như PE, PVC) khi đun nóng sẽ chảy mềm và khi nguội lại đông cứng.", answer: true },
+                    { label: "c)", text: "Cao su có khả năng biến dạng lớn khi chịu lực tác dụng và trở lại hình dạng ban đầu khi thôi tác dụng lực.", answer: true },
+                    { label: "d)", text: "Tất cả các loại chất dẻo đều dẫn điện tốt hơn kim loại.", answer: false }
+                ]
+            }
+        ];
+
+        // ============================================================================
+        // 2. TRẠNG THÁI ỨNG DỤNG & QUẢN LÝ DỮ LIỆU
+        // ============================================================================
+        const STORAGE_KEY = "congnghe8_gk1_scores_v1";
+
+        let currentStudent = {
+            name: "",
+            className: ""
+        };
+
+        let shuffledPart1 = [];
+        let shuffledPart2 = [];
+
+        // Lưu trữ câu trả lời của học sinh hiện tại
+        // part1Answers[qIndex] = selectedOptionIndex (0..3)
+        let part1Answers = {};
+        // part2Answers[qIndex] = { 0: true/false, 1: ..., 2: ..., 3: ... }
+        let part2Answers = {};
+
+        let isSubmitted = false;
+
+        // ============================================================================
+        // 3. HÀM TIỆN ÍCH (XÁO TRỘN MẢNG, THÔNG BÁO, TÍNH ĐIỂM)
+        // ============================================================================
+
+        // Thuật toán Fisher-Yates đảo ngẫu nhiên thứ tự câu hỏi
+        function shuffleArray(array) {
+            const arr = JSON.parse(JSON.stringify(array));
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Hiển thị thông báo nhỏ góc màn hình
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+
+            const styles = {
+                info: "bg-slate-800 text-white border-slate-700",
+                success: "bg-emerald-600 text-white border-emerald-500",
+                warning: "bg-amber-500 text-white border-amber-400",
+                error: "bg-rose-600 text-white border-rose-500"
+            };
+
+            const icons = {
+                info: "fa-circle-info",
+                success: "fa-circle-check",
+                warning: "fa-triangle-exclamation",
+                error: "fa-circle-xmark"
+            };
+
+            toast.className = `${styles[type]} border px-4 py-3 rounded-2xl shadow-lg flex items-center gap-3 text-sm font-medium pointer-events-auto fade-in`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-base"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(10px)";
+                toast.style.transition = "all 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Tính điểm hiện tại theo thang điểm 10:
+        // Phần I: 36 câu = 4.0 điểm (mỗi câu 4/36 điểm)
+        // Phần II: 12 câu = 6.0 điểm (mỗi câu tối đa 0.5 điểm: đúng 1 ý = 0.05đ, 2 ý = 0.125đ, 3 ý = 0.25đ, 4 ý = 0.5đ)
+        function calculateScores() {
+            let p1CorrectCount = 0;
+            shuffledPart1.forEach((q, idx) => {
+                if (part1Answers[idx] !== undefined && part1Answers[idx] === q.correct) {
+                    p1CorrectCount++;
+                }
+            });
+            const p1Score = (p1CorrectCount / 36) * 4.0;
+
+            let p2CorrectItems = 0;
+            let p2Score = 0;
+            shuffledPart2.forEach((q, idx) => {
+                const ansObj = part2Answers[idx] || {};
+                let correctInQ = 0;
+                q.items.forEach((item, itemIdx) => {
+                    if (ansObj[itemIdx] !== undefined && ansObj[itemIdx] === item.answer) {
+                        correctInQ++;
+                        p2CorrectItems++;
+                    }
+                });
+                // Quy đổi điểm mỗi câu Đúng/Sai (tối đa 0.5đ/câu x 12 câu = 6.0đ)
+                if (correctInQ === 1) p2Score += 0.05;
+                else if (correctInQ === 2) p2Score += 0.125;
+                else if (correctInQ === 3) p2Score += 0.25;
+                else if (correctInQ === 4) p2Score += 0.5;
+            });
+
+            const totalScore = Math.min(10, p1Score + p2Score);
+            return {
+                p1CorrectCount,
+                p2CorrectItems,
+                p1Score,
+                p2Score,
+                totalScore: totalScore.toFixed(2)
+            };
+        }
+
+        // Cập nhật thanh tiến độ và điểm trực tiếp trên Header
+        function updateLiveProgress() {
+            const p1Answered = Object.keys(part1Answers).length;
+            let p2CompletedQuestions = 0;
+            let p2AnsweredItems = 0;
+
+            shuffledPart2.forEach((_, idx) => {
+                const count = part2Answers[idx] ? Object.keys(part2Answers[idx]).length : 0;
+                p2AnsweredItems += count;
+                if (count === 4) p2CompletedQuestions++;
+            });
+
+            document.getElementById("p1-progress").textContent = p1Answered;
+            document.getElementById("p2-progress").textContent = p2CompletedQuestions;
+
+            const totalTasks = 36 + 48; // 36 câu P1 + 48 ý P2
+            const completedTasks = p1Answered + p2AnsweredItems;
+            const percent = Math.round((completedTasks / totalTasks) * 100);
+
+            document.getElementById("total-percent").textContent = `${percent}%`;
+            document.getElementById("progress-bar").style.width = `${percent}%`;
+
+            const scores = calculateScores();
+            document.getElementById("header-live-score").textContent = scores.totalScore;
+        }
+
+        // ============================================================================
+        // 4. KHỞI TẠO & RENDER GIAO DIỆN CÂU HỎI
+        // ============================================================================
+
+        document.getElementById("start-form").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const nameInput = document.getElementById("student-name").value.trim();
+            const classInput = document.getElementById("student-class").value.trim().toUpperCase();
+
+            if (!nameInput || !classInput) {
+                showToast("Vui lòng nhập đầy đủ Họ tên và Lớp!", "warning");
+                return;
+            }
+
+            currentStudent = { name: nameInput, className: classInput };
+            startNewQuizSession();
+        });
+
+        function startNewQuizSession() {
+            // Đảo ngẫu nhiên câu hỏi cho lượt làm mới
+            shuffledPart1 = shuffleArray(PART1_RAW);
+            shuffledPart2 = shuffleArray(PART2_RAW);
+            part1Answers = {};
+            part2Answers = {};
+            isSubmitted = false;
+
+            // Cập nhật giao diện Header
+            document.getElementById("header-student-name").textContent = currentStudent.name;
+            document.getElementById("header-student-class").textContent = currentStudent.className;
+            document.getElementById("header-live-score").textContent = "0.00";
+            document.getElementById("live-header-stats").classList.remove("hidden");
+
+            // Render câu hỏi
+            renderPart1();
+            renderPart2();
+            updateLiveProgress();
+
+            // Chuyển màn hình
+            document.getElementById("welcome-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.add("hidden");
+            document.getElementById("quiz-screen").classList.remove("hidden");
+            switchPart(1);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+
+            showToast(`Chào ${currentStudent.name}! Đề bài đã được đảo ngẫu nhiên.`, "info");
+        }
+
+        // Render Phần I: Trắc nghiệm nhiều lựa chọn
+        function renderPart1() {
+            const container = document.getElementById("part1-questions");
+            container.innerHTML = "";
+
+            shuffledPart1.forEach((q, qIndex) => {
+                const card = document.createElement("div");
+                card.id = `p1-card-${qIndex}`;
+                card.className = "bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 transition";
+
+                let optionsHTML = "";
+                q.options.forEach((optText, optIdx) => {
+                    optionsHTML += `
+                        <button type="button"
+                            id="p1-q${qIndex}-opt${optIdx}"
+                            onclick="selectPart1Option(${qIndex}, ${optIdx})"
+                            class="w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition font-medium text-sm sm:text-base text-slate-700 flex items-center justify-between gap-3 cursor-pointer">
+                            <span>${optText}</span>
+                            <span id="p1-q${qIndex}-icon${optIdx}" class="shrink-0"></span>
+                        </button>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="shrink-0 bg-indigo-100 text-indigo-700 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-lg">
+                            Câu ${qIndex + 1}
+                        </span>
+                        <h4 class="font-bold text-slate-800 text-sm sm:text-base leading-relaxed">${q.question}</h4>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        ${optionsHTML}
+                    </div>
+                    <div id="p1-feedback-${qIndex}" class="hidden mt-3.5 p-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Xử lý khi học sinh chọn đáp án Phần I -> Hiện ngay đáp án đúng
+        function selectPart1Option(qIndex, selectedIdx) {
+            if (part1Answers[qIndex] !== undefined) return; // Đã chọn thì khóa không cho chọn lại
+
+            part1Answers[qIndex] = selectedIdx;
+            const question = shuffledPart1[qIndex];
+            const isCorrect = selectedIdx === question.correct;
+
+            question.options.forEach((_, optIdx) => {
+                const btn = document.getElementById(`p1-q${qIndex}-opt${optIdx}`);
+                const icon = document.getElementById(`p1-q${qIndex}-icon${optIdx}`);
+                btn.disabled = true;
+                btn.classList.remove("hover:border-indigo-400", "hover:bg-indigo-50/50", "cursor-pointer");
+
+                if (optIdx === question.correct) {
+                    // Đáp án đúng luôn sáng màu xanh lá
+                    btn.classList.remove("border-slate-200", "text-slate-700");
+                    btn.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900", "font-bold");
+                    icon.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>`;
+                } else if (optIdx === selectedIdx && !isCorrect) {
+                    // Phương án học sinh chọn sai sáng màu đỏ
+                    btn.classList.remove("border-slate-200", "text-slate-700");
+                    btn.classList.add("border-rose-500", "bg-rose-50", "text-rose-900");
+                    icon.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 text-lg"></i>`;
+                } else {
+                    btn.classList.add("opacity-60");
+                }
+            });
+
+            const feedback = document.getElementById(`p1-feedback-${qIndex}`);
+            feedback.classList.remove("hidden");
+            if (isCorrect) {
+                feedback.classList.add("bg-emerald-100/80", "text-emerald-800");
+                feedback.innerHTML = `<i class="fa-solid fa-check-double"></i> <span>Chính xác! Bạn đã chọn đúng phương án.</span>`;
+            } else {
+                feedback.classList.add("bg-rose-100/80", "text-rose-800");
+                feedback.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>Chưa chính xác! Đáp án đúng là: <strong>${question.options[question.correct]}</strong></span>`;
+            }
+
+            updateLiveProgress();
+        }
+
+        // Render Phần II: Trắc nghiệm Đúng / Sai
+        function renderPart2() {
+            const container = document.getElementById("part2-questions");
+            container.innerHTML = "";
+
+            shuffledPart2.forEach((q, qIndex) => {
+                const card = document.createElement("div");
+                card.className = "bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200";
+
+                let itemsHTML = "";
+                q.items.forEach((item, itemIdx) => {
+                    itemsHTML += `
+                        <div id="p2-q${qIndex}-row${itemIdx}" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+                            <div class="text-sm sm:text-base text-slate-800 leading-relaxed flex-1">
+                                <span class="font-extrabold text-cyan-700 mr-1.5">${item.label}</span>
+                                <span>${item.text}</span>
+                                <div id="p2-q${qIndex}-item${itemIdx}-status" class="hidden text-xs font-bold mt-1"></div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                                <button type="button"
+                                    id="p2-q${qIndex}-item${itemIdx}-true"
+                                    onclick="selectPart2Option(${qIndex}, ${itemIdx}, true)"
+                                    class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm border-2 border-slate-300 bg-white text-slate-700 hover:border-emerald-500 hover:text-emerald-700 transition cursor-pointer">
+                                    Đúng
+                                </button>
+                                <button type="button"
+                                    id="p2-q${qIndex}-item${itemIdx}-false"
+                                    onclick="selectPart2Option(${qIndex}, ${itemIdx}, false)"
+                                    class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm border-2 border-slate-300 bg-white text-slate-700 hover:border-rose-500 hover:text-rose-700 transition cursor-pointer">
+                                    Sai
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="shrink-0 bg-cyan-100 text-cyan-800 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-lg">
+                            Câu ${qIndex + 1}
+                        </span>
+                        <h4 class="font-bold text-slate-800 text-sm sm:text-base leading-relaxed">${q.stem}</h4>
+                    </div>
+                    <div class="space-y-2.5">
+                        ${itemsHTML}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Xử lý khi học sinh bấm nút Đúng hoặc Sai ở mỗi ý Phần II
+        function selectPart2Option(qIndex, itemIdx, chosenValue) {
+            if (!part2Answers[qIndex]) part2Answers[qIndex] = {};
+            if (part2Answers[qIndex][itemIdx] !== undefined) return; // Đã chọn thì khóa
+
+            part2Answers[qIndex][itemIdx] = chosenValue;
+            const correctAnswer = shuffledPart2[qIndex].items[itemIdx].answer;
+            const isCorrect = chosenValue === correctAnswer;
+
+            const btnTrue = document.getElementById(`p2-q${qIndex}-item${itemIdx}-true`);
+            const btnFalse = document.getElementById(`p2-q${qIndex}-item${itemIdx}-false`);
+            const row = document.getElementById(`p2-q${qIndex}-row${itemIdx}`);
+            const statusText = document.getElementById(`p2-q${qIndex}-item${itemIdx}-status`);
+
+            btnTrue.disabled = true;
+            btnFalse.disabled = true;
+            btnTrue.classList.remove("cursor-pointer", "hover:border-emerald-500", "hover:text-emerald-700");
+            btnFalse.classList.remove("cursor-pointer", "hover:border-rose-500", "hover:text-rose-700");
+
+            // Làm nổi bật nút học sinh đã chọn
+            if (chosenValue === true) {
+                btnTrue.classList.remove("bg-white", "border-slate-300", "text-slate-700");
+                btnTrue.classList.add(isCorrect ? "bg-emerald-600" : "bg-rose-600", isCorrect ? "border-emerald-600" : "border-rose-600", "text-white");
+                btnFalse.classList.add("opacity-40");
+            } else {
+                btnFalse.classList.remove("bg-white", "border-slate-300", "text-slate-700");
+                btnFalse.classList.add(isCorrect ? "bg-emerald-600" : "bg-rose-600", isCorrect ? "border-emerald-600" : "border-rose-600", "text-white");
+                btnTrue.classList.add("opacity-40");
+            }
+
+            // Hiển thị phản hồi ngay dưới ý đó
+            statusText.classList.remove("hidden");
+            if (isCorrect) {
+                row.classList.remove("bg-slate-50/60", "border-slate-200");
+                row.classList.add("bg-emerald-50/70", "border-emerald-300");
+                statusText.classList.add("text-emerald-700");
+                statusText.innerHTML = `<i class="fa-solid fa-check mr-1"></i> Chính xác (Đáp án: ${correctAnswer ? "Đúng" : "Sai"})`;
+            } else {
+                row.classList.remove("bg-slate-50/60", "border-slate-200");
+                row.classList.add("bg-rose-50/70", "border-rose-300");
+                statusText.classList.add("text-rose-700");
+                statusText.innerHTML = `<i class="fa-solid fa-xmark mr-1"></i> Sai rồi! Đáp án đúng là: <strong>${correctAnswer ? "Đúng" : "Sai"}</strong>`;
+            }
+
+            updateLiveProgress();
+        }
+
+        // Chuyển đổi giữa Tab Phần I và Phần II
+        function switchPart(partNum) {
+            const p1Cont = document.getElementById("part1-container");
+            const p2Cont = document.getElementById("part2-container");
+            const tab1 = document.getElementById("tab-part1");
+            const tab2 = document.getElementById("tab-part2");
+
+            if (partNum === 1) {
+                p1Cont.classList.remove("hidden");
+                p2Cont.classList.add("hidden");
+                tab1.className = "flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition bg-indigo-600 text-white shadow-sm";
+                tab2.className = "flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition bg-slate-100 text-slate-600 hover:bg-slate-200";
+            } else {
+                p1Cont.classList.add("hidden");
+                p2Cont.classList.remove("hidden");
+                tab2.className = "flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition bg-cyan-600 text-white shadow-sm";
+                tab1.className = "flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition bg-slate-100 text-slate-600 hover:bg-slate-200";
+            }
+        }
+
+        // ============================================================================
+        // 5. NỘP BÀI, LƯU ĐIỂM & BẢNG THỐNG KÊ
+        // ============================================================================
+
+        function confirmSubmitQuiz() {
+            const p1Answered = Object.keys(part1Answers).length;
+            let p2AnsweredItems = 0;
+            shuffledPart2.forEach((_, idx) => {
+                if (part2Answers[idx]) p2AnsweredItems += Object.keys(part2Answers[idx]).length;
+            });
+
+            const unansweredP1 = 36 - p1Answered;
+            const unansweredP2 = 48 - p2AnsweredItems;
+
+            let msg = "Bạn đã sẵn sàng nộp bài và lưu điểm vào bảng thống kê chưa?";
+            if (unansweredP1 > 0 || unansweredP2 > 0) {
+                msg = `Bạn còn ${unansweredP1} câu Phần I và ${unansweredP2} ý Phần II chưa chọn đáp án. Bạn vẫn muốn nộp bài chứ?`;
+            }
+
+            openConfirmModal(
+                "Xác nhận nộp bài",
+                msg,
+                "Nộp bài ngay",
+                () => finalizeAndSaveResult()
+            );
+        }
+
+        function finalizeAndSaveResult() {
+            closeConfirmModal();
+            const scores = calculateScores();
+            const now = new Date();
+            const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')} - ${now.getDate().toString().padStart(2, '0')}/${(now.getMonth() + 1).toString().padStart(2, '0')}/${now.getFullYear()}`;
+
+            const record = {
+                id: Date.now(),
+                name: currentStudent.name,
+                className: currentStudent.className,
+                p1Correct: scores.p1CorrectCount,
+                p2Correct: scores.p2CorrectItems,
+                totalScore: parseFloat(scores.totalScore),
+                timestamp: timeString
+            };
+
+            if (!isSubmitted) {
+                const list = getLeaderboardData();
+                list.push(record);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                isSubmitted = true;
+            }
+
+            // Hiển thị thông tin lên màn hình Kết quả
+            document.getElementById("res-student-info").textContent = `${currentStudent.name} - Lớp ${currentStudent.className}`;
+            document.getElementById("res-total-score").textContent = scores.totalScore;
+            document.getElementById("res-p1-correct").textContent = scores.p1CorrectCount;
+            document.getElementById("res-p2-correct").textContent = scores.p2CorrectItems;
+
+            renderLeaderboards();
+
+            document.getElementById("quiz-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            showToast("Đã lưu điểm số thành công!", "success");
+        }
+
+        function reviewQuizAnswers() {
+            document.getElementById("result-screen").classList.add("hidden");
+            document.getElementById("quiz-screen").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function resetForNewStudent() {
+            document.getElementById("student-name").value = "";
+            document.getElementById("student-class").value = "";
+            document.getElementById("live-header-stats").classList.add("hidden");
+            document.getElementById("result-screen").classList.add("hidden");
+            document.getElementById("quiz-screen").classList.add("hidden");
+            document.getElementById("welcome-screen").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function getLeaderboardData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function renderLeaderboards() {
+            const data = getLeaderboardData();
+            // Sắp xếp điểm từ cao xuống thấp
+            data.sort((a, b) => b.totalScore - a.totalScore || b.p1Correct - a.p1Correct);
+
+            document.getElementById("leaderboard-count").textContent = data.length;
+
+            const generateRows = () => {
+                if (data.length === 0) {
+                    return `<tr><td colspan="7" class="py-8 text-center text-slate-400 font-medium">Chưa có học sinh nào hoàn thành bài làm.</td></tr>`;
+                }
+                return data.map((item, idx) => {
+                    let rankBadge = `<span class="font-bold text-slate-600">#${idx + 1}</span>`;
+                    if (idx === 0) rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 text-amber-600 font-black"><i class="fa-solid fa-crown"></i></span>`;
+                    else if (idx === 1) rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-200 text-slate-700 font-black">2</span>`;
+                    else if (idx === 2) rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-100 text-orange-700 font-black">3</span>`;
+
+                    const scoreColor = item.totalScore >= 8 ? "text-emerald-600 bg-emerald-50 border-emerald-200" :
+                                       item.totalScore >= 5 ? "text-indigo-600 bg-indigo-50 border-indigo-200" :
+                                       "text-rose-600 bg-rose-50 border-rose-200";
+
+                    return `
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="py-3 px-4 text-center">${rankBadge}</td>
+                            <td class="py-3 px-4 font-bold text-slate-800">${item.name}</td>
+                            <td class="py-3 px-4 text-center font-semibold text-slate-600">${item.className}</td>
+                            <td class="py-3 px-4 text-center text-slate-600">${item.p1Correct}/36</td>
+                            <td class="py-3 px-4 text-center text-slate-600">${item.p2Correct}/48</td>
+                            <td class="py-3 px-4 text-center">
+                                <span class="inline-block px-2.5 py-1 rounded-lg border font-extrabold text-xs sm:text-sm ${scoreColor}">
+                                    ${item.totalScore.toFixed(2)}
+                                </span>
+                            </td>
+                            <td class="py-3 px-4 text-right text-xs text-slate-400">${item.timestamp}</td>
+                        </tr>
+                    `;
+                }).join("");
+            };
+
+            const html = generateRows();
+            document.getElementById("main-leaderboard-body").innerHTML = html;
+            document.getElementById("modal-leaderboard-body").innerHTML = html;
+        }
+
+        // Xuất file CSV mở bằng Excel
+        function exportResultsCSV() {
+            const data = getLeaderboardData();
+            if (data.length === 0) {
+                showToast("Bảng điểm hiện đang trống!", "warning");
+                return;
+            }
+            data.sort((a, b) => b.totalScore - a.totalScore);
+
+            let csvContent = "\uFEFFSTT,Họ và tên,Lớp,Phần I (Số câu đúng/36),Phần II (Số ý đúng/48),Tổng Điểm (Thang 10),Thời gian nộp\n";
+            data.forEach((row, index) => {
+                csvContent += `${index + 1},"${row.name}","${row.className}",${row.p1Correct},${row.p2Correct},${row.totalScore.toFixed(2)},"${row.timestamp}"\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", "Bang_Diem_On_Tap_Cong_Nghe_8.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Đã tải xuống tệp bảng điểm Excel (.CSV)!", "success");
+        }
+
+        function requestClearLeaderboard() {
+            openConfirmModal(
+                "Xóa toàn bộ bảng điểm?",
+                "Hành động này sẽ xóa vĩnh viễn danh sách điểm số của tất cả học sinh đã lưu trên trình duyệt này.",
+                "Xóa dữ liệu",
+                () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    renderLeaderboards();
+                    closeConfirmModal();
+                    showToast("Đã xóa sạch bảng thống kê điểm!", "info");
+                }
+            );
+        }
+
+        // ============================================================================
+        // 6. QUẢN LÝ CÁC HỘP THOẠI (MODAL)
+        // ============================================================================
+        function showLeaderboardModal() {
+            renderLeaderboards();
+            document.getElementById("leaderboard-modal").classList.remove("hidden");
+        }
+
+        function closeLeaderboardModal() {
+            document.getElementById("leaderboard-modal").classList.add("hidden");
+        }
+
+        function openConfirmModal(title, message, okText, onConfirmCallback) {
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-message").textContent = message;
+            const okBtn = document.getElementById("confirm-ok-btn");
+            okBtn.textContent = okText;
+            okBtn.onclick = onConfirmCallback;
+            document.getElementById("confirm-modal").classList.remove("hidden");
+        }
+
+        function closeConfirmModal() {
+            document.getElementById("confirm-modal").classList.add("hidden");
+        }
+
+        // Khởi tạo bảng điểm khi tải trang
+        window.onload = function () {
+            renderLeaderboards();
+        };
+    </script>
+</body>
+</html>
